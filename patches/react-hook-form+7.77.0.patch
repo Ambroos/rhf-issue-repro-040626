@@ -1,0 +1,37 @@
+diff --git a/node_modules/react-hook-form/dist/index.esm.mjs b/node_modules/react-hook-form/dist/index.esm.mjs
+index 1d26100..b188388 100644
+--- a/node_modules/react-hook-form/dist/index.esm.mjs
++++ b/node_modules/react-hook-form/dist/index.esm.mjs
+@@ -442,13 +442,25 @@ function useController(props) {
+             get: () => get(formState.errors, name),
+         },
+     }), [formState, name]);
+-    const onChange = React.useCallback((event) => _registerProps.current.onChange({
+-        target: {
+-            value: getEventValue(event),
+-            name: name,
+-        },
+-        type: EVENTS.CHANGE,
+-    }), [name]);
++    const onChange = React.useCallback((event) => {
++        const value = getEventValue(event);
++        if (!(get(control._fields, name) || {})._f) {
++            _registerProps.current = control.register(name, {
++                ..._props.current.rules,
++                value,
++                ...(isBoolean(_props.current.disabled)
++                    ? { disabled: _props.current.disabled }
++                    : {}),
++            });
++        }
++        return _registerProps.current.onChange({
++            target: {
++                value,
++                name: name,
++            },
++            type: EVENTS.CHANGE,
++        });
++    }, [name, control]);
+     const onBlur = React.useCallback(() => _registerProps.current.onBlur({
+         target: {
+             value: get(control._formValues, name),
